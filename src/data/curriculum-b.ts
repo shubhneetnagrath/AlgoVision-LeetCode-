@@ -1,0 +1,190 @@
+import { makeTopic, pq, q } from "@/data/types";
+import type { Module, Topic } from "@/data/types";
+
+const L = makeTopic("linked-lists");
+const S = makeTopic("stacks-queues");
+const H = makeTopic("hashing");
+
+const linkedLists: Topic[] = [
+  L("singly-linked-list", "Singly Linked List", "beginner", "Nodes chained by next pointers; O(1) head insertion.", "list-traverse", { values: [5, 10, 15, 20, 25] }, {
+    intro: "A linked list stores each element in a node that holds the value and a pointer to the next node. Memory is not contiguous, so there is no random access, but no shifting either: linking/unlinking is O(1) once you are at the right place.",
+    keyPoints: ["head points to the first node; the last node's next is null.", "Insertion at the head is O(1); at the tail it is O(n) unless you keep a tail pointer.", "Traversal must follow pointers — you cannot jump to index i."],
+    applications: ["Implementation of stacks/queues", "Hash table separate chaining", "Music/image playlists", "Undo-redo chains"],
+    complexity: { time: "insert/delete O(1) at a known node, search O(n)", space: "O(n) plus one pointer per node" },
+    pros: ["O(1) insertion and deletion at a known position", "Grows without reallocation", "No memory shifting"],
+    cons: ["No random access", "Extra pointer per node", "Poor cache locality compared to arrays"],
+    mistakes: ["Losing the rest of the list by overwriting head before saving next", "Forgetting to null the new tail's next", "Not handling the empty list case"],
+    practice: [
+      pq("l1", "Insert at head", "beginner", "Insert 99 at the front of 7 → 14 → 21.", "Save head, point newNode.next at it, move head.", [{ input: "list 7→14→21, insert 99 at head", expected: "99→7→14→21" }], "newNode.next = head; head = newNode. Three lines, O(1).", ["Create the node", "newNode.next = head", "head = newNode"]),
+      pq("l2", "Find the middle", "intermediate", "Return the middle node in one pass.", "Two pointers with different speeds.", [{ input: "1→2→3→4→5", expected: "node 3" }], "Fast/slow pointers: fast moves two steps, slow one. When fast reaches the end, slow is at the middle."),
+    ],
+    quiz: [
+      q("lq1", "Inserting at the head of a singly linked list is…", ["O(n)", "O(1)", "O(log n)", "O(n²)"], 1, "Only two pointer updates, no traversal."),
+      q("lq2", "Random access a[i] in a linked list is…", ["O(1)", "O(n)", "O(log n)", "impossible"], 1, "You must walk from the head each time."),
+    ],
+  }),
+  L("linked-insert", "Insertion & Deletion", "beginner", "Relinking nodes without shifting memory.", "list-insert-index", { values: [7, 14, 21, 28], target: 99, n: 2 }, {
+    intro: "Insertion walks to the predecessor and splices the new node in; deletion walks to the predecessor and bypasses the target. The relink itself is O(1) — the walk is what costs O(n).",
+    keyPoints: ["Keep a reference to the previous node (or use a doubly list).", "Deleting the head is a special case.", "Doubly linked deletion at a known node is O(1) without the predecessor."],
+    applications: ["LRU caches (doubly)", "Text editor buffers", "Memory allocators' free lists"],
+    complexity: { time: "O(n) to locate, O(1) to relink", space: "O(1)" },
+    pros: ["No element shifting", "Stable order"],
+    cons: ["Traversal to find the position", "More pointer bookkeeping"],
+    mistakes: ["Losing the tail when inserting at the end", "Not updating prev in a doubly list"],
+    practice: [pq("l3", "Delete a node", "beginner", "Delete the node with value 21 from 7→14→21→28.", "Track prev while walking.", [{ input: "7→14→21→28, delete 21", expected: "7→14→28" }], "prev.next = cur.next; the node is garbage collected.", ["Walk keeping prev", "Bypass: prev.next = cur.next", "Free/unlink cur"])],
+    quiz: [q("lq3", "Deleting from a singly linked list requires knowing…", ["the node only", "the previous node", "the tail", "the length"], 1, "You must relink the predecessor.")],
+  }),
+  L("linked-reverse", "Reversal", "intermediate", "Three pointers, one pass, O(1) space.", "list-reverse", { values: [1, 2, 3, 4, 5] }, {
+    intro: "Reversal walks the list once, flipping each next pointer to point backwards: prev, curr, next. When curr becomes null, prev is the new head.",
+    keyPoints: ["O(n) time, O(1) space.", "Recursive reversal is elegant but uses O(n) stack.", "Reverse in groups of k uses the same trick per segment."],
+    applications: ["Palindrome list checks", "Reversing output order", "Reorder problems"],
+    complexity: { time: "O(n)", space: "O(1) iterative / O(n) recursive" },
+    pros: ["In place", "Single pass"],
+    cons: ["Pointer bugs are easy", "Breaks doubly lists if prev is not fixed"],
+    mistakes: ["Losing the rest of the list by not saving next first", "Forgetting to return the new head"],
+    practice: [pq("l4", "Reverse in place", "intermediate", "Reverse 1→2→3→4→5 iteratively.", "prev/curr/next pointers.", [{ input: "1→2→3→4→5", expected: "5→4→3→2→1" }], "next = curr.next; curr.next = prev; prev = curr; curr = next.")],
+    quiz: [q("lq4", "Iterative reversal uses…", ["O(n) extra space", "O(1) extra space", "O(log n) time", "hashing"], 1, "Only three pointers regardless of length.")],
+  }),
+  L("doubly-linked-list", "Doubly Linked List", "intermediate", "prev and next pointers give two-way travel.", "list-doubly", { values: [5, 10, 15, 20] }, {
+    intro: "Every node stores both prev and next. You can walk in both directions, and given a node reference you can delete it in O(1) — no need to find the predecessor.",
+    keyPoints: ["O(1) deletion at a known node.", "Bidirectional traversal.", "One extra pointer per node and more update cases."],
+    applications: ["LRU cache (hash map + doubly list)", "Browser history", "Text editors"],
+    complexity: { time: "O(1) insert/delete at a known node", space: "O(n) with 2 pointers per node" },
+    pros: ["Backwards traversal", "O(1) removal at a known node"],
+    cons: ["More memory per node", "More pointer updates (4 per insertion)"],
+    mistakes: ["Updating next but not prev", "Not handling head/tail updates at the boundaries"],
+    practice: [pq("l5", "LRU design", "advanced", "Design an LRU cache with O(1) get/put.", "Hash map + doubly linked list.", [{ input: "capacity 2: put(1), put(2), get(1), put(3)", expected: "key 2 evicted" }], "Map finds the node in O(1); the doubly list moves it to the front in O(1).")],
+    quiz: [q("lq5", "A doubly linked list needs…", ["more memory per node than a singly list", "less memory", "no pointers", "sorting"], 0, "One extra pointer per node.")],
+  }),
+  L("circular-linked-list", "Circular Linked List", "intermediate", "The tail points back to the head.", "list-circular", { values: [5, 10, 15, 20] }, {
+    intro: "In a circular list the last node points back to the first, so traversal never hits null. It is the natural structure for round-robin scheduling — you keep rotating through the participants.",
+    keyPoints: ["Traversal must stop when you reach the head again, otherwise it loops forever.", "Useful for round-robin and cyclic buffers.", "Cycle detection (Floyd's algorithm) is needed for accidentally circular lists."],
+    applications: ["Round-robin CPU scheduling", "Circular buffers", "Multiplayer turn order"],
+    complexity: { time: "O(n) traversal", space: "O(n)" },
+    pros: ["No null terminator to manage", "Continuous cycling"],
+    cons: ["Infinite loop risk if you forget the stop condition", "Harder to find the tail"],
+    mistakes: ["While loop without a visited/head check", "Breaking the circle when deleting the last node"],
+    practice: [pq("l6", "Detect a cycle", "intermediate", "Detect whether a list contains a cycle in O(1) space.", "Two speeds.", [{ input: "1→2→3→2 (cycle)", expected: "true" }], "Floyd's tortoise and hare: if they ever meet there is a cycle.")],
+    quiz: [q("lq6", "Traversing a circular list stops when…", ["next is null", "you reach the head again", "the counter hits n²", "the list is sorted"], 1, "There is no null — you stop on returning to the starting node.")],
+  }),
+];
+
+const stacksQueues: Topic[] = [
+  S("stack", "Stack (LIFO)", "beginner", "One open end; the last element in is the first out.", "stack-basic", { values: [3, 7, 12, 5, 9], op: "pop" }, {
+    intro: "A stack allows push (add on top), pop (remove from top) and peek — all O(1). Last In, First Out. It is exactly the model of the program call stack, which is why recursion and stacks are interchangeable.",
+    keyPoints: ["All operations O(1).", "Underflow: popping an empty stack; Overflow: pushing into a full fixed-size stack.", "Any recursion can be converted to a loop + explicit stack."],
+    applications: ["Function calls", "Undo/redo", "Bracket matching", "Expression evaluation", "DFS"],
+    complexity: { time: "O(1) push/pop/peek", space: "O(n)" },
+    pros: ["Constant-time operations", "Natural fit for nesting"],
+    cons: ["No random access", "Fixed capacity in array implementations"],
+    mistakes: ["Popping without checking empty", "Using a stack where FIFO is required"],
+    practice: [
+      pq("st1", "Valid parentheses", "beginner", "Check whether a bracket string is balanced.", "Push openers, pop on closers.", [{ input: "{[()]}", expected: "true" }, { input: "([)]", expected: "false" }], "Push openers; on a closer the popped opener must match; the stack must be empty at the end.", ["For each char: opener → push", "Closer → pop and compare", "End: stack must be empty"]),
+      pq("st2", "Min stack", "intermediate", "Design a stack with an O(1) getMin.", "Keep a second stack of minima.", [{ input: "push 3, push 5, push 1, getMin", expected: "1" }], "Maintain an auxiliary stack where each entry is the minimum of the stack so far."),
+    ],
+    quiz: [
+      q("stq1", "Which operation is NOT a stack operation?", ["push", "pop", "peek", "enqueue"], 3, "Enqueue belongs to queues."),
+      q("stq2", "Stack operations are…", ["O(n)", "O(1)", "O(log n)", "O(n log n)"], 1, "Only the top is touched."),
+    ],
+  }),
+  S("queue", "Queue (FIFO)", "beginner", "Two open ends; first in, first out.", "queue-basic", { values: [4, 8, 15, 16, 23] }, {
+    intro: "A queue enqueues at the rear and dequeues from the front — First In, First Out. It models any fair waiting line and is the core of BFS.",
+    keyPoints: ["All operations O(1).", "Array implementations must shift or wrap around — use a circular buffer.", "BFS uses a queue; DFS uses a stack."],
+    applications: ["BFS", "Printer/CPU scheduling", "Message queues", "Rate limiting"],
+    complexity: { time: "O(1) enqueue/dequeue", space: "O(n)" },
+    pros: ["Fair ordering", "Constant-time operations"],
+    cons: ["No priority", "Array version wastes space unless circular"],
+    mistakes: ["Shifting the whole array on dequeue (O(n))", "Confusing front and rear"],
+    practice: [pq("qu1", "Implement a queue with two stacks", "intermediate", "Implement FIFO using two LIFO stacks.", "One stack for inbox, one for outbox.", [{ input: "enqueue 1,2,3; dequeue twice", expected: "1 then 2" }], "Push into in-stack; on dequeue, if out-stack is empty, move everything across (reversing order) then pop.")],
+    quiz: [q("quq1", "BFS uses which structure?", ["stack", "queue", "heap", "trie"], 1, "Level-by-level exploration needs FIFO order.")],
+  }),
+  S("circular-queue", "Circular Queue", "intermediate", "Wrap-around indexing with no shifting.", "queue-circular", { values: [11, 22, 33, 44, 55, 66], k: 5 }, {
+    intro: "A circular queue stores elements in a fixed array and wraps with (index + 1) % capacity. Dequeued slots are reused, so no shifting and no wasted memory — but you must track front, count and full/empty states carefully.",
+    keyPoints: ["rear = (front + count) % capacity.", "Distinguish full from empty via a count or by leaving one slot free.", "Keyboard buffers, streaming buffers and producer/consumer rings use this."],
+    applications: ["Keyboard/IO buffers", "Audio/video streaming", "Producer-consumer pipelines"],
+    complexity: { time: "O(1)", space: "O(capacity)" },
+    pros: ["No shifting", "Predictable memory"],
+    cons: ["Fixed capacity", "Full/empty logic is error prone"],
+    mistakes: ["Testing full with front == rear (also true when empty)", "Not wrapping the index"],
+    practice: [pq("qu2", "Full or empty?", "intermediate", "Why is front == rear ambiguous, and how do you fix it?", "Add a count or leave a slot free.", [{ input: "capacity 5, front == rear", expected: "ambiguous → track count or leave one slot empty" }], "Keep a size counter, or sacrifice one slot so that (rear+1)%cap == front means full.")],
+    quiz: [q("quq2", "Circular queue indices wrap with…", ["index * 2", "(index + 1) % capacity", "index - 1", "index + capacity"], 1, "Modulo arithmetic implements the wrap.")],
+  }),
+  S("deque-priority", "Deque & Priority Queue", "intermediate", "Double-ended queues and priority-ordered removal.", "queue-deque", { values: [4, 8, 15, 16, 23] }, {
+    intro: "A deque (double-ended queue) allows insertion and removal at both ends in O(1) — it can act as both a stack and a queue. A priority queue removes the highest-priority element rather than the oldest; it is normally backed by a binary heap giving O(log n) insert/extract.",
+    keyPoints: ["Deque: 4 O(1) operations.", "Priority queue: O(log n) insert and extract-min/max via a heap.", "A sorted array gives O(1) extract but O(n) insert."],
+    applications: ["Sliding window maximum (monotonic deque)", "Dijkstra / A* (priority queue)", "Task scheduling", "Bandwidth shaping"],
+    complexity: { time: "deque O(1); priority queue O(log n)", space: "O(n)" },
+    pros: ["Flexible ordering", "Heap-backed PQ is fast"],
+    cons: ["Heap has no O(1) arbitrary delete", "Deque needs a doubly linked list or ring buffer"],
+    mistakes: ["Implementing a PQ with a sorted array and calling it O(1) insert", "Using a deque where a heap's ordering is required"],
+    practice: [pq("qu3", "Kth largest", "intermediate", "Keep the k largest elements of a stream.", "Min-heap of size k.", [{ input: "stream 3,10,4,8, k=3", expected: "min of heap = 4 after 3,10,4" }], "Maintain a min-heap of size k; the root is the kth largest. O(n log k).")],
+    quiz: [q("quq3", "A binary-heap priority queue extracts the max in…", ["O(1)", "O(log n)", "O(n)", "O(n log n)"], 1, "The root is O(1) but the sift-down to restore the heap is O(log n).")],
+  }),
+  S("expression-eval", "Expression Evaluation", "advanced", "Infix, postfix and the shunting-yard algorithm.", "stack-postfix", { text: "6 2 3 + - 3 8 2 / + *" }, {
+    intro: "Computers evaluate postfix (Reverse Polish) notation with a single stack: operands are pushed, an operator pops two operands and pushes the result. Infix needs precedence and parentheses, which the shunting-yard algorithm converts to postfix.",
+    keyPoints: ["Postfix needs no parentheses or precedence.", "One stack is enough for postfix evaluation.", "Infix → postfix uses an operator stack with precedence rules."],
+    applications: ["Compilers/interpreters", "Calculators", "Spreadsheet formula engines"],
+    complexity: { time: "O(n)", space: "O(n)" },
+    pros: ["Linear evaluation", "Unambiguous notation"],
+    cons: ["Humans find infix readable, machines prefer postfix", "Conversion step needed"],
+    mistakes: ["Popping operands in the wrong order (a b − is a−b, not b−a)", "Ignoring operator precedence in shunting yard"],
+    practice: [pq("st3", "Evaluate postfix", "intermediate", "Evaluate '5 1 2 + 4 * + 3 -'.", "Push operands; apply operators to the two popped values.", [{ input: "5 1 2 + 4 * + 3 -", expected: "14" }], "5 + ((1+2)*4) − 3 = 14.")],
+    quiz: [q("stq3", "Postfix evaluation uses…", ["two stacks", "one stack", "a queue", "a heap"], 1, "A single operand stack suffices.")],
+  }),
+];
+
+const hashingTopics: Topic[] = [
+  H("hash-function", "Hash Functions", "beginner", "Mapping a huge key space into bucket indices.", "hash-function", { text: "cat dog sun code hash algo vision", k: 7 }, {
+    intro: "A hash function converts a key of any size into an index in 0..m-1. A good one is deterministic, fast, and spreads keys uniformly. Because the key space is vastly larger than the table, collisions are unavoidable (pigeonhole principle).",
+    keyPoints: ["Deterministic: the same key always maps to the same index.", "Uniform distribution minimises collisions.", "Multiplicative/polynomial rolling hashes work well for strings.", "Keep the load factor α = n/m below ~0.7."],
+    applications: ["Hash tables/dictionaries", "Caching", "Password storage (cryptographic hashes)", "Checksums"],
+    complexity: { time: "O(1) average", space: "O(m)" },
+    pros: ["Constant-time average lookups", "Works with any hashable key"],
+    cons: ["Collisions are unavoidable", "Ordering is lost", "Bad hashes degrade to O(n)"],
+    mistakes: ["Using a weak/constant hash", "Resizing without rehashing every key", "Assuming worst-case O(1)"],
+    practice: [pq("h1", "Design a string hash", "beginner", "Hash a string into 10 buckets.", "Polynomial rolling hash.", [{ input: "\"cat\", base 31, mod 10", expected: "any deterministic index; collisions possible" }], "h = 0; for ch: h = (h*31 + ch) % 10. Deterministic and reasonably uniform.")],
+    quiz: [q("hq1", "Collisions are…", ["avoidable with a good hash", "unavoidable by the pigeonhole principle", "always fatal", "only for strings"], 1, "More keys than buckets means at least two keys share a bucket.")],
+  }),
+  H("hash-collision", "Collisions & Chaining", "beginner", "Separate chaining stores colliding keys in buckets.", "hash-chaining", { text: "cat dog sun code hash algo", k: 5 }, {
+    intro: "Separate chaining lets every bucket hold a list of entries. A collision simply appends to that list. Performance stays O(1 + α) on average, where α is the load factor.",
+    keyPoints: ["Each bucket is a list (or tree for long chains).", "Worst case (all keys in one bucket) is O(n).", "Java converts long chains into red-black trees (O(log n))."],
+    applications: ["Java HashMap", "C++ unordered_map", "Database indexes"],
+    complexity: { time: "O(1 + α) average, O(n) worst", space: "O(n + m)" },
+    pros: ["Simple", "Works at any load factor", "Deletion is easy"],
+    cons: ["Pointer overhead", "Poor cache locality"],
+    mistakes: ["Never resizing the table so chains grow linear", "Not comparing keys on a hash match (hash equality ≠ key equality)"],
+    practice: [pq("h2", "Count chains", "beginner", "Insert 5 keys into 5 buckets; how long can the worst chain be?", "Pigeonhole.", [{ input: "n=5, m=5", expected: "up to 5 with a bad hash" }], "All 5 could collide into one bucket → O(n) lookups. A good hash makes this astronomically unlikely.")],
+    quiz: [q("hq2", "Chaining lookup cost is…", ["O(1)", "O(1 + α) average", "O(log n)", "O(n log n)"], 1, "α is the average chain length.")],
+  }),
+  H("open-addressing", "Open Addressing (Probing)", "intermediate", "Linear and quadratic probing keep everything in the array.", "hash-linear", { text: "cat dog sun code hash algo", k: 7 }, {
+    intro: "Open addressing stores all entries in the table itself. On a collision it probes another slot: linear probing tries i+1, i+2…; quadratic probing tries i+1, i+4, i+9…; double hashing uses a second hash function as the step.",
+    keyPoints: ["Linear probing suffers from primary clustering (long runs of filled slots).", "Quadratic probing reduces clustering but needs care to cover the whole table.", "Deletion must use tombstones, otherwise probing chains break.", "Resize when α > 0.5–0.7."],
+    applications: ["Python dicts (open addressing with perturbation)", "CPU caches", "Lock-free hash maps"],
+    complexity: { time: "O(1) average, O(n) worst", space: "O(m), no pointer overhead" },
+    pros: ["Cache friendly", "No pointer overhead", "Simple memory layout"],
+    cons: ["Clustering", "Performance collapses near full", "Deletion is tricky"],
+    mistakes: ["Blanking a deleted slot instead of marking a tombstone", "Not resizing before the table fills"],
+    practice: [pq("h3", "Tombstones", "intermediate", "Why can't you just clear a slot on delete with linear probing?", "Probing would stop at the empty slot and miss later keys.", [{ input: "A→B→C in one probe chain, delete B", expected: "mark deleted, do not clear" }], "A lookup for C would stop at the empty B slot and wrongly report 'absent'. A tombstone keeps the probe going.")],
+    quiz: [
+      q("hq3", "Linear probing suffers from…", ["primary clustering", "no collisions", "O(log n) lookups", "hash flooding only"], 0, "Consecutive occupied slots form runs that lengthen searches."),
+      q("hq4", "Quadratic probing probes…", ["i, i+1, i+2", "i, i+1, i+4, i+9", "i, i+2, i+4", "random slots"], 1, "The step grows quadratically: 1, 4, 9, 16…"),
+    ],
+  }),
+  H("hash-lookup", "Hash Lookup & Delete", "beginner", "Average O(1) retrieval, tombstones on delete.", "hash-lookup", { text: "cat dog sun code", k: 5 }, {
+    intro: "A lookup hashes the key, then compares entries in that bucket (chaining) or follows the probe sequence (open addressing) until it finds the key, hits an empty slot, or exhausts the table.",
+    keyPoints: ["Always compare the full key, not just the hash.", "Open addressing stops at the first truly empty slot.", "Count-based resizing keeps operations O(1) amortised."],
+    applications: ["Databases", "Caches", "Deduplication", "Set membership"],
+    complexity: { time: "O(1) average", space: "O(n)" },
+    pros: ["Fastest average lookup of any structure"],
+    cons: ["No ordered iteration", "Worst case O(n)"],
+    mistakes: ["Comparing hashes instead of keys", "Mutating a key after inserting it"],
+    practice: [pq("h4", "Two-sum with a map", "intermediate", "Find a pair summing to the target in O(n).", "Store value → index while scanning.", [{ input: "[2,7,11,15], target 9", expected: "(0,1)" }], "For each x, look up target-x in the map first, then insert x.")],
+    quiz: [q("hq5", "Two keys with the same hash…", ["must be equal", "may be different — compare keys", "cannot both be stored", "cause an error"], 1, "Equal hashes do not imply equal keys; always verify.")],
+  }),
+];
+
+export const MODULES_B: Module[] = [
+  { slug: "linked-lists", title: "Linked Lists", tagline: "Nodes, pointers and relinking", icon: "⛓", phase: 2, topics: linkedLists },
+  { slug: "stacks-queues", title: "Stacks & Queues", tagline: "LIFO, FIFO, deques and priority queues", icon: "≡", phase: 2, topics: stacksQueues },
+  { slug: "hashing", title: "Hashing", tagline: "Hash tables, collisions and probing", icon: "#", phase: 2, topics: hashingTopics },
+];

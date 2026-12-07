@@ -1,0 +1,108 @@
+@import "tailwindcss";
+
+@theme {
+  --color-navy-950: #05070f;
+  --color-navy-900: #080c1a;
+  --color-navy-800: #0d1424;
+  --color-navy-700: #131c31;
+  --color-navy-600: #1b2540;
+  --color-navy-500: #26304f;
+  --color-ink-100: #e8edf9;
+  --color-ink-200: #c3cbe0;
+  --color-ink-300: #9aa5c4;
+  --color-ink-400: #74809f;
+  --color-accent-cyan: #22d3ee;
+  --color-cyan: #22d3ee;
+  --color-accent-blue: #3b82f6;
+  --color-accent-violet: #a855f7;
+  --font-sans: ui-sans-serif, system-ui, "Segoe UI", Inter, Roboto, sans-serif;
+  --font-mono: ui-monospace, "JetBrains Mono", "Fira Code", Menlo, monospace;
+}
+
+html,
+body {
+  background: var(--color-navy-950);
+  color: var(--color-ink-100);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+* {
+  scrollbar-color: #26304f transparent;
+  scrollbar-width: thin;
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-thumb {
+  background: #26304f;
+  border-radius: 999px;
+}
+
+@layer components {
+  .card {
+    @apply rounded-2xl border border-white/8 bg-navy-800/80 p-5 shadow-[0_18px_40px_-24px_rgba(0,0,0,0.9)];
+  }
+  .card-tight {
+    @apply rounded-xl border border-white/8 bg-navy-800/70 p-4;
+  }
+  .chip {
+    @apply inline-flex items-center gap-1 rounded-full border border-white/10 bg-white/5 px-2.5 py-0.5 text-[11px] font-medium text-ink-200;
+  }
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-lg border border-white/10 bg-navy-700 px-3 py-1.5 text-sm font-medium text-ink-100 transition hover:border-cyan/40 hover:bg-navy-600 disabled:cursor-not-allowed disabled:opacity-40;
+  }
+  .btn-primary {
+    @apply inline-flex items-center justify-center gap-2 rounded-lg bg-gradient-to-r from-cyan to-accent-blue px-4 py-1.5 text-sm font-semibold text-navy-950 transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40;
+  }
+  .btn-ghost {
+    @apply inline-flex items-center justify-center gap-2 rounded-lg border border-transparent px-3 py-1.5 text-sm text-ink-300 transition hover:bg-white/5 hover:text-ink-100;
+  }
+  .input {
+    @apply w-full rounded-lg border border-white/10 bg-navy-900/80 px-3 py-2 text-sm text-ink-100 outline-none placeholder:text-ink-400 focus:border-cyan/50;
+  }
+  .label {
+    @apply text-[11px] font-semibold uppercase tracking-wider text-ink-400;
+  }
+  .section-title {
+    @apply text-lg font-semibold text-ink-100;
+  }
+  .prose-lesson p {
+    @apply text-sm leading-7 text-ink-200;
+  }
+  .code-block {
+    @apply overflow-x-auto rounded-xl border border-white/10 bg-navy-950/90 p-4 font-mono text-[12.5px] leading-6 text-ink-200;
+  }
+  .focus-ring:focus-visible {
+    @apply outline-none ring-2 ring-cyan/60 ring-offset-2 ring-offset-navy-900;
+  }
+}
+
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.animate-fade-up {
+  animation: fade-up 0.35s ease-out both;
+}
+
+@keyframes pulse-soft {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.55;
+  }
+}
+.animate-pulse-soft {
+  animation: pulse-soft 1.4s ease-in-out infinite;
+}
