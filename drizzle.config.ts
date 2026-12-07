@@ -1,17 +1,17 @@
 import "dotenv/config";
 import { defineConfig } from "drizzle-kit";
 
-const databaseUrl = process.env.DATABASE_URL;
-
-if (!databaseUrl) {
-  throw new Error("DATABASE_URL is required to run Drizzle commands. Set it in .env or the environment.");
+if (!process.env.DATABASE_URL) {
+  throw new Error("DATABASE_URL is required to run Drizzle migrations. Copy .env.example to .env and set your database URL.");
 }
 
 export default defineConfig({
   dialect: "postgresql",
   schema: "./src/db/schema.ts",
   out: "./drizzle",
-  dbCredentials: { url: databaseUrl },
+  dbCredentials: {
+    url: process.env.DATABASE_URL,
+  },
   strict: true,
   verbose: true,
 });

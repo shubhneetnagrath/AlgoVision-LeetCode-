@@ -6,23 +6,18 @@ problems, quizzes and progress tracking.
 
 Built with **Next.js 16 (App Router) · React 19 · TypeScript · Tailwind CSS v4 · Drizzle ORM · PostgreSQL** — **Java-first** code samples throughout.
 
-## Requirements
-
-- Node.js 20.9 or newer (Node.js 22 LTS recommended)
-- npm 10 or newer
-- PostgreSQL 14 or newer for cross-session progress persistence
-
 ## Run locally
 
 ```bash
 npm install
-cp .env.example .env        # set DATABASE_URL to your PostgreSQL connection string
-npm run db:push             # create/update the learning_progress table
 npm run dev                 # http://localhost:3000
 ```
 
-The app keeps a local browser copy of progress when PostgreSQL is unavailable, but the
-health endpoint reports database readiness and production persistence requires `DATABASE_URL`.
+The app works without PostgreSQL: learning progress is saved in browser localStorage. To enable cross-device/database-backed progress, copy `.env.example` to `.env`, set `DATABASE_URL` to a PostgreSQL connection string, then run:
+
+```bash
+npm run db:push             # create/update the learning_progress table
+```
 
 Production:
 
@@ -35,9 +30,9 @@ Quality checks:
 
 ```bash
 npx next typegen            # route type generation
-npm run typecheck           # type safety
-npm run lint                # eslint
+npx tsc --noEmit            # type safety
 npm run build               # production build
+npm run lint                # eslint
 ```
 
 Algorithm self-tests (unit tests for every implementation) run inside the app:
@@ -48,18 +43,6 @@ Algorithm self-tests (unit tests for every implementation) run inside the app:
 They assert sorting correctness (empty / single / duplicate / negative inputs), exact traversal
 orders, shortest-path distances, DP recurrences, backtracking counts, greedy results, and that all
 101 algorithms survive empty/invalid input.
-
-## Before the first deployment
-
-Generate and commit the npm lockfile from a machine with registry access:
-
-```bash
-npm install
-git add package-lock.json
- git commit -m "Add npm lockfile"
-```
-
-Subsequent clean installs and CI deployments should use `npm ci`.
 
 ## Deploy to GitHub
 
@@ -76,12 +59,9 @@ git push -u origin main
 
 1. Push the repository to GitHub (above).
 2. Go to <https://vercel.com/new> and import the repository (framework is auto-detected as Next.js).
-3. Add the environment variable `DATABASE_URL` pointing at a managed Postgres instance
-   (Vercel Postgres, Neon, Supabase, Railway…). Keep the connection string secret — it is read
-   only on the server in `src/db/index.ts`.
-4. Deploy. Then apply the schema once from your machine against the production database:
-   `DATABASE_URL="<prod-url>" npm run db:push`.
-5. Verify `/api/health` returns `{ "ok": true }` and `/api/tests` reports 12/12 passing.
+3. (Optional) Add `DATABASE_URL` pointing at a managed PostgreSQL instance (Neon, Supabase, Railway, etc.) to enable cross-device progress. Keep it secret; it is used only by server-side code. The app can still build and run without this variable.
+4. If you configured PostgreSQL, apply the schema once from your machine: `DATABASE_URL="<prod-url>" npm run db:push`.
+5. Verify `/api/health` returns a successful database status when PostgreSQL is configured, and check `/api/tests` for the algorithm self-test report.
 
 CLI alternative:
 
